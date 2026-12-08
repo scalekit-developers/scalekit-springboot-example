@@ -31,13 +31,14 @@ Scalekit provides auth and actions on behalf of users, with 600+ connectors and 
 To get a local copy up and running follow these simple steps.
 
 ```
-# Add ReactJS submodule for frontend elements 
-git clone --recursive https://github.com/scalekit-developers/shared-ui-for-examples.git
+# Clone this repo with the React UI submodule
+git clone --recurse-submodules https://github.com/scalekit-developers/scalekit-springboot-example.git
+cd scalekit-springboot-example
 ```
 
 
  - Get you ```env_url```, ```client_id``` and ```client_secret``` from the Scalekit dashboard.
- - update the [application.properties](https://github.com/scalekit-inc/scalekit-spring-boot-example/blob/main/src/main/resources/application.properties) file with your credentials
+ - update the [application.properties](https://github.com/scalekit-developers/scalekit-springboot-example/blob/main/src/main/resources/application.properties) file with your credentials
 ```
 scalekit.client.id=client_id
 scalekit.client.secret=client_secret
