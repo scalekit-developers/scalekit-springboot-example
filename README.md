@@ -1,62 +1,73 @@
-<p align="left">
-  <a href="https://scalekit.com" target="_blank" rel="noopener noreferrer">
-    <picture>
-      <img src="https://cdn.scalekit.cloud/v1/scalekit-logo-dark.svg" height="64">
-    </picture>
-  </a>
-  <br/>
-</p>
+# Scalekit Spring Boot example: browser → Scalekit SSO
 
-# Scalekit Spring Boot Example
+A Java Spring Boot API that signs a user in with Scalekit SSO, with a React UI on a second port. Scalekit handles login, so the code never stores a token.
 
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-2.5+-green?style=flat-square&logo=spring)](https://spring.io/projects/spring-boot)
-[![Java](https://img.shields.io/badge/Java-11+-orange?style=flat-square&logo=java)](https://www.oracle.com/java/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+**Apps:** this app · **Scalekit:** SSO, sessions
 
-A comprehensive Spring Boot application demonstrating <a href="https://scalekit.com" target="_blank" rel="noopener noreferrer">Scalekit</a>'s enterprise authentication integration. This example shows how to implement SSO authentication flows in a Java/Spring Boot application.
+## Run it with your agent
 
-Scalekit provides auth and actions on behalf of users, with 600+ connectors and 35,000+ tools.
-
-## 🚀 What This Demo Shows
-
-- **Enterprise SSO**: SAML and OIDC authentication flows using Scalekit
-- **Spring Boot Integration**: Modern Java web application patterns
-- **Maven Build System**: Standard Java dependency management
-- **Session Handling**: Secure user session management
-- **RESTful APIs**: Clean API endpoints for authentication
-- **Frontend Integration**: React UI components for user interface
-
-## Running The App
-
-To get a local copy up and running follow these simple steps.
-
-```
-# Clone this repo with the React UI submodule
+```bash
 git clone --recurse-submodules https://github.com/scalekit-developers/scalekit-springboot-example.git
 cd scalekit-springboot-example
 ```
 
+Start your coding agent (Claude Code, Codex, Cursor…) in that folder and paste:
 
- - Get you ```env_url```, ```client_id``` and ```client_secret``` from the Scalekit dashboard.
- - update the [application.properties](https://github.com/scalekit-developers/scalekit-springboot-example/blob/main/src/main/resources/application.properties) file with your credentials
+```text
+Run this example. Install Scalekit's setup skill with
+`npx skills add scalekit-inc/authstack --skill setup-saaskit`,
+then follow "How to run this example" in this folder's AGENTS.md.
 ```
-scalekit.client.id=client_id
-scalekit.client.secret=client_secret
-scalekit.environment.url=env_url
-```
 
- - mvn clean install to install all dependencies
-``mvn clean install``
- - ``mvn spring-boot:run`` to start the application
-- App will start on port 8080
+Your agent asks you to paste your Scalekit API credentials into `.env` yourself, so they never pass through the chat.
 
+**Expected result:** `POST /auth/login` returns a URL on your environment's `/oauth/authorize`. In a second terminal, start the UI (`cd web && npm install && npm start`) and open http://localhost:3000. Sign in with any `@example.com` address and complete Scalekit's SSO simulator. The API then sends the browser back to that UI, signed in.
 
+Your agent reads [`AGENTS.md`](AGENTS.md) for the connections, env vars, expected output, safe-first-run rules and gotchas.
 
-### Running Sample UI
-The spring boot app runs as standalone app. To run the sample UI, follow the steps below:
+## Prerequisites
 
-- Navigate to the web directory
-- Run ``npm install`` to install all dependencies
-- Run ``npm start`` to start the app
-- Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
-- Use your sample connections, organizations and users to test the app
+- Java 17 or newer (the Maven wrapper downloads Maven) and a [Scalekit](https://scalekit.com) account
+- Node.js 20+, for the React UI in `web/`
+- Git, so the clone can bring in the `web` submodule
+
+## Run it yourself
+
+1. In the Scalekit dashboard, open **Developers → Settings → API Credentials** and copy the environment URL, client ID and client secret. Under **Authentication → Redirect URLs**, add `http://localhost:8080/auth/callback`.
+2. `cp .env.example .env` and paste the three Scalekit values. Each variable has a one-line comment. `application.properties` reads them as `${SCALEKIT_…}`. Leave `auth.redirect.url`, `auth.host.url` and `auth.ui.url` as they are.
+3. Install and run the API:
+
+   ```bash
+   ./mvnw -q -DskipTests package
+   set -a && . ./.env && set +a && ./mvnw spring-boot:run
+   ```
+
+4. In a second terminal, start the UI and open http://localhost:3000:
+
+   ```bash
+   cd web && npm install && npm start
+   ```
+
+## How it works
+
+| Step | What happens | Scalekit call |
+|---|---|---|
+| 1 | `POST /auth/login` builds an authorize URL from the JSON body | `getAuthorizationUrl` |
+| 2 | The browser signs in. Scalekit redirects to `GET /auth/callback` | `authenticateWithCode` |
+| 3 | The API sets a `uid` cookie and redirects to `auth.ui.url` (`http://localhost:3000`) | |
+
+Scopes are the SDK default: `openid profile email`. The UI calls `GET /auth/me` with that cookie.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Could not resolve placeholder `SCALEKIT_CLIENT_ID` | The run command must load `.env` (`set -a && . ./.env && set +a && ./mvnw spring-boot:run`) |
+| `redirect_uri` mismatch | Dashboard entry and `auth.redirect.url` must both be `http://localhost:8080/auth/callback` |
+| API is up but http://localhost:3000 does not load | Start the UI: `cd web && npm install && npm start` |
+
+## Files
+
+`src/main/java/controllers/AuthController.java` (login, callback) · `src/main/resources/application.properties` · `.env.example` · `web/` (React UI submodule)
+
+SDK: `scalekit-sdk-java` 2.6.2
