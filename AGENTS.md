@@ -1,4 +1,4 @@
-# AGENTS.md: Scalekit Spring Boot example (.)
+# AGENTS.md: Scalekit Spring Boot example (scalekit-springboot-example)
 
 Java Spring Boot app that signs users in with Scalekit SSO: `POST /auth/login` returns an authorize URL, and a React UI on port 3000 shows the signed-in user. Entry point: `src/main/java/com/scalekit/scalekitspringbootexample/ScalekitSpringBootExampleApplication.java`.
 
