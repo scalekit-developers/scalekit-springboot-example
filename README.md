@@ -6,17 +6,15 @@ A Java Spring Boot API that signs a user in with Scalekit SSO, with a React UI o
 
 ## Run it with your agent
 
-```bash
-git clone --recurse-submodules https://github.com/scalekit-developers/scalekit-springboot-example.git
-cd scalekit-springboot-example
-```
-
-Start your coding agent (Claude Code, Codex, Cursor…) in that folder and paste:
+Paste this into your coding agent (Claude Code, Codex, Cursor…). It clones the repo if you haven't:
 
 ```text
-Run this example. Install Scalekit's setup skill with
+Run the Scalekit example at https://github.com/scalekit-developers/scalekit-springboot-example.
+If the current folder isn't this example in a clone of that repo, run
+`git clone --recurse-submodules https://github.com/scalekit-developers/scalekit-springboot-example.git` and `cd scalekit-springboot-example`.
+Then install Scalekit's setup skill there with
 `npx skills add scalekit-inc/authstack --skill setup-saaskit`,
-then follow "How to run this example" in this folder's AGENTS.md.
+and follow "How to run this example" in that folder's AGENTS.md.
 ```
 
 Your agent asks you to paste your Scalekit API credentials into `.env` yourself, so they never pass through the chat.
@@ -32,6 +30,13 @@ Your agent reads [`AGENTS.md`](AGENTS.md) for the connections, env vars, expecte
 - Git, so the clone can bring in the `web` submodule
 
 ## Run it yourself
+
+Clone the repo:
+
+```bash
+git clone --recurse-submodules https://github.com/scalekit-developers/scalekit-springboot-example.git
+cd scalekit-springboot-example
+```
 
 1. In the Scalekit dashboard, open **Developers → Settings → API Credentials** and copy the environment URL, client ID and client secret. Under **Authentication → Redirect URLs**, add `http://localhost:8080/auth/callback`.
 2. `cp .env.example .env` and paste the three Scalekit values. Each variable has a one-line comment. `application.properties` reads them as `${SCALEKIT_…}`. Leave `auth.redirect.url`, `auth.host.url` and `auth.ui.url` as they are.
